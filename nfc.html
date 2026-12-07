@@ -207,7 +207,7 @@ h1,h2{font-weight:600;letter-spacing:-.01em;color:var(--fg)}
 .c3.pre{opacity:0}
 .c3.grab{cursor:grabbing}
 .c3:focus-visible::after{content:"";position:absolute;inset:-18px;border-radius:16px;outline:2px solid var(--fg);outline-offset:0;pointer-events:none}
-.c3-floor{position:absolute;left:50%;top:100%;width:86%;height:34px;margin-top:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 60%,transparent);transform:translateX(-50%) scaleX(var(--fs,1));opacity:var(--fo,1);pointer-events:none}
+.c3-floor{position:absolute;left:50%;top:100%;width:86%;height:34px;margin-top:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 60%,transparent);transform:translateX(-50%);pointer-events:none;will-change:transform,opacity}
 .c3-float{position:absolute;inset:0;transform-style:preserve-3d}
 .c3-rot{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transform:rotateZ(-5deg) rotateX(12deg) rotateY(-24deg)}
 .c3-face,.c3-slice{position:absolute;inset:0;border-radius:3.75%/6%}
@@ -217,8 +217,8 @@ h1,h2{font-weight:600;letter-spacing:-.01em;color:var(--fg)}
 .c3-slice{display:block;background:#0b0c0d;box-shadow:inset 0 0 0 1px rgba(201,209,214,.08);transform:translateZ(calc(var(--t,5px)*var(--k)))}
 .c3-face svg{display:block;width:100%;height:100%}
 .c3-shade,.c3-glint{position:absolute;inset:0;pointer-events:none}
-.c3-shade{background:#000;opacity:var(--sh,0)}
-.c3-glint{background:linear-gradient(112deg,transparent 38%,rgba(232,238,240,.05) 45%,rgba(232,238,240,.11) 50%,rgba(232,238,240,.05) 55%,transparent 62%);background-size:300% 100%;background-position:var(--gx,50%) 0}
+.c3-shade{background:#000;opacity:0;will-change:opacity}
+.c3-glint{inset:0 -100%;background:linear-gradient(112deg,transparent 42%,rgba(232,238,240,.05) 46.5%,rgba(232,238,240,.11) 50%,rgba(232,238,240,.05) 53.5%,transparent 58%);will-change:transform}
 .c3-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-size:12px;letter-spacing:.06em;color:var(--muted);transition:opacity .6s ease}
 .c3-hint svg{color:rgba(var(--glow),.9)}
 .c3-hint.off{opacity:0}
@@ -515,34 +515,44 @@ var front=rot.querySelector('.c3-front'),back=rot.querySelector('.c3-back');
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 if(!fine)hint.lastChild.textContent='Проведите пальцем, чтобы повернуть';
-var RX=12,RY=-24,RZ=-5,D=Math.PI/180,SENS=.45;
-var x=RX,y=RY,vx=0,vy=0,tx=RX,ty=RY,hx=0,hy=0,K=60,mode='spring',raf=0,last=0;
+var RX=12,RY=-24,RZ=-5,D=Math.PI/180,SENS=.42,KB=34;
+var x=RX,y=RY,vx=0,vy=0,tx=RX,ty=RY,hx=0,hy=0,K=KB,mode='spring',raf=0,last=0,gx=RX,gy=RY;
 var L=[-.42,-.55,.72],ln=Math.hypot(L[0],L[1],L[2]);L=L.map(function(v){return v/ln});
+var fg=front.querySelector('.c3-glint'),bg=back.querySelector('.c3-glint'),fs=front.querySelector('.c3-shade'),bs=back.querySelector('.c3-shade');
 function size(){c.style.setProperty('--t',Math.max(3,c.offsetWidth*.016).toFixed(2)+'px')}
 size();addEventListener('resize',size);
+/* всё, что меняется каждый кадр, — только transform и opacity (без перерисовки) */
 function render(){
-rot.style.transform='rotateZ('+RZ+'deg) rotateX('+x.toFixed(2)+'deg) rotateY('+y.toFixed(2)+'deg)';
+rot.style.transform='rotateZ('+RZ+'deg) rotateX('+x.toFixed(3)+'deg) rotateY('+y.toFixed(3)+'deg)';
 var a=x*D,b=y*D,cb=Math.cos(b);
 var d=Math.sin(b)*L[0]-Math.sin(a)*cb*L[1]+Math.cos(a)*cb*L[2];
-front.style.setProperty('--sh',(.5*(1-Math.max(0,d))).toFixed(3));
-back.style.setProperty('--sh',(.5*(1-Math.max(0,-d))).toFixed(3));
-var g=50+Math.sin(b)*42+Math.sin(a)*16;
-front.style.setProperty('--gx',g.toFixed(1)+'%');
-back.style.setProperty('--gx',(100-g).toFixed(1)+'%');
-floor.style.setProperty('--fs',(.4+.6*Math.abs(cb)).toFixed(3));
-floor.style.setProperty('--fo',(.6+.4*Math.abs(cb)).toFixed(3));
+fs.style.opacity=(.5*(1-Math.max(0,d))).toFixed(3);
+bs.style.opacity=(.5*(1-Math.max(0,-d))).toFixed(3);
+var g=Math.sin(b)*28+Math.sin(a)*10;
+fg.style.transform='translate3d('+(-g).toFixed(2)+'%,0,0)';
+bg.style.transform='translate3d('+g.toFixed(2)+'%,0,0)';
+var ac=Math.abs(cb);
+floor.style.transform='translateX(-50%) scaleX('+(.4+.6*ac).toFixed(3)+')';
+floor.style.opacity=(.6+.4*ac).toFixed(3);
 }
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
-function nearest(){return RY+360*Math.round((y-RY)/360)}
+function nearest(v){return RY+360*Math.round(((v===undefined?y:v)-RY)/360)}
+/* куда карта докатится сама: туда и мягко приземляем, без отката назад */
+var fr=1.7;
+function land(){ty=nearest(y+vy/1.7);var d=ty-y;if(vy*d>0&&Math.abs(vy)>60){fr=Math.max(.9,Math.min(4,Math.abs(vy/d)));mode='coast'}else mode='spring'}
 function step(t){
-raf=0;var dt=Math.min(.04,(t-last)/1000);last=t;if(dt<=0)dt=.016;
-var C=2*Math.sqrt(K)*(still?1.05:.82);
+raf=0;var dt=Math.min(.034,(t-last)/1000);last=t;if(dt<=0)dt=.016;
+if(mode==='drag'){
+/* карта догоняет палец мягко, без рывков от неровных событий */
+var f=1-Math.exp(-dt*22);x+=(gx-x)*f;y+=(gy-y)*f;render();
+raf=requestAnimationFrame(step);return}
+var C=2*Math.sqrt(K)*(still?1.05:.92);
 vx+=(K*(tx+hx-x)-C*vx)*dt;x+=vx*dt;
-if(mode==='coast'){vy*=Math.exp(-dt*2.4);y+=vy*dt;if(Math.abs(vy)<140){mode='spring';ty=nearest()}}
+if(mode==='coast'){vy*=Math.exp(-dt*fr);y+=vy*dt;if(Math.abs(vy)<45)mode='spring'}
 else{vy+=(K*(ty+hy-y)-C*vy)*dt;y+=vy*dt}
 render();
-if(mode==='spring'&&Math.abs(tx+hx-x)<.05&&Math.abs(ty+hy-y)<.05&&Math.abs(vx)<.5&&Math.abs(vy)<.5){
-x=tx+hx;y=ty+hy;vx=vy=0;K=60;
+if(mode==='spring'&&Math.abs(tx+hx-x)<.03&&Math.abs(ty+hy-y)<.03&&Math.abs(vx)<.3&&Math.abs(vy)<.3){
+x=tx+hx;y=ty+hy;vx=vy=0;K=KB;
 if(y>720||y<-720){y-=ty-RY;ty=RY}
 render();return}
 raf=requestAnimationFrame(step);
@@ -551,26 +561,25 @@ raf=requestAnimationFrame(step);
 var drag=false,px=0,py=0,pt=0,moved=false;
 c.addEventListener('pointerdown',function(e){
 if(e.button>0)return;
-drag=true;moved=false;px=e.clientX;py=e.clientY;pt=e.timeStamp;vx=vy=0;hx=hy=0;mode='drag';K=60;
-if(raf){cancelAnimationFrame(raf);raf=0}
+drag=true;moved=false;px=e.clientX;py=e.clientY;pt=e.timeStamp;vx=vy=0;hx=hy=0;mode='drag';K=KB;gx=x;gy=y;
 try{c.setPointerCapture(e.pointerId)}catch(_){}
-c.classList.add('grab');
+c.classList.add('grab');kick();
 });
 c.addEventListener('pointermove',function(e){
 if(!drag)return;
-var dx=e.clientX-px,dy=e.clientY-py,dtm=Math.max(1,e.timeStamp-pt)/1000;
+var dx=e.clientX-px,dy=e.clientY-py,dtm=Math.max(8,e.timeStamp-pt)/1000;
 px=e.clientX;py=e.clientY;pt=e.timeStamp;
 if(!moved&&Math.abs(dx)+Math.abs(dy)>2){moved=true;hint.classList.add('off')}
-y+=dx*SENS;x=Math.max(-60,Math.min(70,x-dy*SENS));
-vy=vy*.5+(dx*SENS/dtm)*.5;vx=vx*.5+(-dy*SENS/dtm)*.5;
-render();
+gy+=dx*SENS;gx=Math.max(-60,Math.min(70,gx-dy*SENS));
+vy=vy*.6+(dx*SENS/dtm)*.4;vx=vx*.6+(-dy*SENS/dtm)*.4;
 });
 function release(e){
 if(!drag)return;drag=false;c.classList.remove('grab');
 if(e&&e.timeStamp-pt>90){vx=vy=0}
-vy=Math.max(-1600,Math.min(1600,vy));vx=Math.max(-600,Math.min(600,vx));
+vy=Math.max(-1400,Math.min(1400,vy));vx=Math.max(-500,Math.min(500,vx));
 if(still){vx=vy=0;K=140;mode='spring';ty=nearest();kick();return}
-mode=Math.abs(vy)>140?'coast':'spring';if(mode==='spring')ty=nearest();
+/* карта продолжает с той же скоростью, с какой её отпустили */
+land();
 kick();
 }
 c.addEventListener('pointerup',release);c.addEventListener('pointercancel',release);c.addEventListener('lostpointercapture',release);
@@ -580,11 +589,11 @@ var k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='ArrowUp'&&k!=='ArrowDown'
 e.preventDefault();hint.classList.add('off');
 if(still){if(k==='ArrowLeft')y-=30;else if(k==='ArrowRight')y+=30;else x=Math.max(-60,Math.min(70,x+(k==='ArrowUp'?15:-15)));render();return}
 if(k==='ArrowLeft')vy-=520;if(k==='ArrowRight')vy+=520;if(k==='ArrowUp')vx+=260;if(k==='ArrowDown')vx-=260;
-mode=Math.abs(vy)>140?'coast':'spring';kick();
+land();kick();
 });
 /* появление: карта разворачивается в исходное положение */
 if(still){render()}else{
-x=RX+16;y=RY-80;K=26;mode='spring';render();c.classList.add('pre');
+x=RX+16;y=RY-80;K=16;mode='spring';render();c.classList.add('pre');
 requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.remove('pre');kick()})});
 }
 })();
