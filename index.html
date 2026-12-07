@@ -64,7 +64,19 @@ header p{margin:0;color:var(--muted)}
 .nfc-link{justify-self:start;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px}
 .nfc-link:hover{border-color:var(--accent)}
 .cta a:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
-@media (max-width:720px){.case{grid-template-columns:1fr;padding:20px;gap:24px}.phone{margin:0 auto}.flabel{width:100%}.filters{position:static}}
+.hdr-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hdr-btn{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);color:#0A0C0E;text-decoration:none;font-weight:700;font-size:14px;padding:0 18px;border-radius:12px}
+.hdr-btn:focus-visible,.nfc-link:focus-visible,.mbar a:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.nfc-link{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
+.mbar{display:none}
+@media (max-width:720px){
+.mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(10,12,14,.92);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease}
+.mbar.on{transform:none}
+.mbar a{display:flex;align-items:center;justify-content:center;min-height:48px;background:var(--accent);color:#0A0C0E;text-decoration:none;font-weight:700;border-radius:12px}
+body{padding-bottom:80px}
+}
+@media (prefers-reduced-motion:reduce){.mbar{transition:none}}
+@media (max-width:720px){.case{grid-template-columns:minmax(0,1fr);padding:20px;gap:24px}.phone{margin:0 auto;width:100%;max-width:280px}.flabel{width:100%}.filters{position:static}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXT GEN MINDSET">
@@ -77,8 +89,8 @@ header p{margin:0;color:var(--muted)}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0C0E'/%3E%3Cpolygon points='13.7,9.6 13.7,6 26,6 26,18.3 22.4,18.3 22.4,12.1 8.5,26 6,23.5 19.9,9.6' fill='%23F4F5F5'/%3E%3C/svg%3E">
 <style>
 .top{row-gap:0}
-.top .brand,.top nav a{display:inline-block;padding:10px 0}
-.sitefoot li a{display:inline-block;padding:5px 0}
+.top .brand,.top nav a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+.sitefoot li a{display:inline-flex;align-items:center;min-height:44px;padding:0}
 .sitefoot .sf-grid ul{gap:0}
 .btn,.ghost,.cta a,.chip{transition:transform .15s ease,opacity .2s ease,border-color .2s ease}
 .btn:active,.ghost:active,.cta a:active,.chip:active{transform:scale(.97)}
@@ -131,6 +143,8 @@ h1,h2{font-weight:600;letter-spacing:-.01em;color:var(--fg)}
 .oform input,.oform select,.oform textarea{background:rgba(10,12,14,.7)}
 .oform input:focus,.oform select:focus,.oform textarea:focus{outline-color:rgba(var(--glow),.8);border-color:rgba(var(--glow),.8)}
 ::selection{background:rgba(var(--glow),.35);color:var(--fg)}
+/* основной текст светлее (Лёд), серый только для подписей */
+header p,.info p,.cta p{color:var(--text)}
 </style>
 <script>
 /* particles: light metallic dust, like the brandbook cover */
@@ -156,7 +170,10 @@ size();addEventListener('resize',function(){if(innerWidth===W)return;size();if(s
 <div class="eyebrow">NEXT GEN MINDSET</div>
 <h1>Примеры Taplink-страниц</h1>
 <p>Двенадцать концептов для разных ниш. Выберите сферу или стиль и найдите похожее на ваш бизнес.</p>
+<div class="hdr-actions">
+<a class="hdr-btn" href="https://wa.me/996707295898?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%83%20Taplink." target="_blank" rel="noopener">Написать в WhatsApp</a>
 <a class="nfc-link" href="nfc.html">Как работают NFC-визитки →</a>
+</div>
 <div class="note">Это демонстрационные концепты, названия и тексты придуманы для примера.</div>
 </header>
 <nav class="filters" aria-label="Фильтры">
@@ -191,6 +208,14 @@ size();addEventListener('resize',function(){if(innerWidth===W)return;size();if(s
 <div class="sf-bottom"><span>© 2026 NEXT GEN MINDSET. Все права защищены.</span></div>
 </footer>
 </div>
+<div class="mbar" id="mbar" aria-hidden="true"><a href="https://wa.me/996707295898?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%83%20Taplink." target="_blank" rel="noopener" tabindex="-1">Написать в WhatsApp</a></div>
+<script>
+/* мобильная панель: видна, когда кнопки в шапке и внизу ушли с экрана */
+(function(){var bar=document.getElementById('mbar');if(!bar||!('IntersectionObserver' in window))return;
+var seen=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});
+var on=seen.size===0;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',String(!on));bar.querySelector('a').tabIndex=on?0:-1});
+document.querySelectorAll('.hdr-actions,.cta,.sitefoot').forEach(function(el){io.observe(el)})})();
+</script>
 <script>
 const SPHERES=["Магазины и еда","Услуги","Эксперты и обучение","Личные страницы"];
 const STYLES=["Минимализм","Мягкий","Яркий","Тёмный"];
