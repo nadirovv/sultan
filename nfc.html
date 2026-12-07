@@ -199,6 +199,31 @@ h1,h2{font-weight:600;letter-spacing:-.01em;color:var(--fg)}
 .hero .txt>p,.lead,.step p,.box p,.box ul,.col.paper li,.sum,details p,.cta p,p.muted,.steps-pay{color:var(--text)}
 /* цены не крупнее заголовков разделов */
 .price .amt{font-size:clamp(22px,3vw,28px)}
+
+/* 3D-карта: вращение руками (мышь, палец, стрелки) */
+.stage{perspective:1100px;min-height:360px;-webkit-user-select:none;user-select:none}
+.stage::before{content:"";position:absolute;left:50%;top:46%;width:min(110%,460px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--glow),.12),rgba(var(--glow),.04) 55%,transparent);pointer-events:none}
+.c3{position:relative;width:min(100%,340px);aspect-ratio:80/50;transform-style:preserve-3d;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;outline:none;opacity:1;transition:opacity .9s ease}
+.c3.pre{opacity:0}
+.c3.grab{cursor:grabbing}
+.c3:focus-visible::after{content:"";position:absolute;inset:-18px;border-radius:16px;outline:2px solid var(--fg);outline-offset:0;pointer-events:none}
+.c3-floor{position:absolute;left:50%;top:100%;width:86%;height:34px;margin-top:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 60%,transparent);transform:translateX(-50%) scaleX(var(--fs,1));opacity:var(--fo,1);pointer-events:none}
+.c3-float{position:absolute;inset:0;transform-style:preserve-3d}
+.c3-rot{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transform:rotateZ(-5deg) rotateX(12deg) rotateY(-24deg)}
+.c3-face,.c3-slice{position:absolute;inset:0;border-radius:3.75%/6%}
+.c3-face{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.c3-front{transform:translateZ(calc(var(--t,5px)/2))}
+.c3-back{transform:rotateY(180deg) translateZ(calc(var(--t,5px)/2))}
+.c3-slice{display:block;background:#0b0c0d;box-shadow:inset 0 0 0 1px rgba(201,209,214,.08);transform:translateZ(calc(var(--t,5px)*var(--k)))}
+.c3-face svg{display:block;width:100%;height:100%}
+.c3-shade,.c3-glint{position:absolute;inset:0;pointer-events:none}
+.c3-shade{background:#000;opacity:var(--sh,0)}
+.c3-glint{background:linear-gradient(112deg,transparent 38%,rgba(232,238,240,.05) 45%,rgba(232,238,240,.11) 50%,rgba(232,238,240,.05) 55%,transparent 62%);background-size:300% 100%;background-position:var(--gx,50%) 0}
+.c3-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-size:12px;letter-spacing:.06em;color:var(--muted);transition:opacity .6s ease}
+.c3-hint svg{color:rgba(var(--glow),.9)}
+.c3-hint.off{opacity:0}
+@media (max-width:860px){.stage{min-height:300px}.c3{width:min(88%,340px)}}
+@media (prefers-reduced-motion:reduce){.c3,.c3-hint{transition:none}}
 </style>
 <script>
 /* particles: light metallic dust, like the brandbook cover */
@@ -241,10 +266,24 @@ size();addEventListener('resize',function(){if(innerWidth===W)return;size();if(s
 </div>
 <div class="facts"><span>От 990 сом</span><span>Готово за 48 часов</span><span>Без приложений</span><span>Год гарантии</span></div>
 </div>
-<div class="stage" aria-hidden="true">
-<div class="ring"></div><div class="ring r2"></div>
-<div class="nfc-card">
-<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+<div class="stage" id="stage">
+<div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
+<div class="c3" id="c3" tabindex="0" role="img" aria-label="Объёмная модель NFC-карты NEXT GEN MINDSET. Потяните мышкой или пальцем, чтобы повернуть; стрелки на клавиатуре тоже поворачивают.">
+<i class="c3-floor" id="c3floor" aria-hidden="true"></i>
+<div class="c3-float">
+<div class="c3-rot" id="c3rot">
+<i class="c3-slice" style="--k:-.42"></i><i class="c3-slice" style="--k:-.25"></i><i class="c3-slice" style="--k:-.08"></i><i class="c3-slice" style="--k:.08"></i><i class="c3-slice" style="--k:.25"></i><i class="c3-slice" style="--k:.42"></i>
+<div class="c3-face c3-back">
+<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect width="80" height="50" rx="3" fill="url(#sheen)"/>
+<rect width="80" height="50" rx="3" fill="#fff" opacity=".09" filter="url(#grain)"/>
+<rect x="1.12" y="1.12" width="77.76" height="47.76" rx="1.88" fill="none" stroke="#050506" stroke-width=".22"/>
+<rect x="1.3" y="1.3" width="77.4" height="47.4" rx="1.7" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width=".12"/>
+</svg>
+<i class="c3-shade"></i><i class="c3-glint"></i>
+</div>
+<div class="c3-face c3-front">
+<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.6" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 1.05" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>
 <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1b1d"/><stop offset=".55" stop-color="#111112"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient>
@@ -258,7 +297,12 @@ size();addEventListener('resize',function(){if(innerWidth===W)return;size();if(s
 <g clip-path="url(#ar)"><rect x="56" y="26" width="18" height="18" fill="#3a3c40"/><polygon points="63.68,30.92 63.68,28.52 71.88,28.52 71.88,36.72 69.48,36.72 69.48,32.61 60.21,41.88 58.52,40.18 67.78,30.92" transform="translate(-.4 -.4)" fill="url(#gloss)"/></g>
 <polygon points="63.68,30.92 63.68,28.52 71.88,28.52 71.88,36.72 69.48,36.72 69.48,32.61 60.21,41.88 58.52,40.18 67.78,30.92" fill="none" stroke="#000" stroke-opacity=".6" stroke-width=".12"/>
 </svg>
+<i class="c3-shade"></i><i class="c3-glint"></i>
 </div>
+</div>
+</div>
+</div>
+<p class="c3-hint" id="c3hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Потяните, чтобы повернуть</p>
 </div>
 </div>
 
@@ -462,5 +506,88 @@ window.open('https://wa.me/996707295898?text='+encodeURIComponent(lines.join('\n
 </footer>
 
 </div>
+<script>
+/* 3D-карта: drag/свайп, инерция, плавный возврат. Цикл кадров работает только пока карта движется. */
+(function(){
+var c=document.getElementById('c3');if(!c)return;
+var stage=document.getElementById('stage'),rot=document.getElementById('c3rot'),floor=document.getElementById('c3floor'),hint=document.getElementById('c3hint');
+var front=rot.querySelector('.c3-front'),back=rot.querySelector('.c3-back');
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(!fine)hint.lastChild.textContent='Проведите пальцем, чтобы повернуть';
+var RX=12,RY=-24,RZ=-5,D=Math.PI/180,SENS=.45;
+var x=RX,y=RY,vx=0,vy=0,tx=RX,ty=RY,hx=0,hy=0,K=60,mode='spring',raf=0,last=0;
+var L=[-.42,-.55,.72],ln=Math.hypot(L[0],L[1],L[2]);L=L.map(function(v){return v/ln});
+function size(){c.style.setProperty('--t',Math.max(3,c.offsetWidth*.016).toFixed(2)+'px')}
+size();addEventListener('resize',size);
+function render(){
+rot.style.transform='rotateZ('+RZ+'deg) rotateX('+x.toFixed(2)+'deg) rotateY('+y.toFixed(2)+'deg)';
+var a=x*D,b=y*D,cb=Math.cos(b);
+var d=Math.sin(b)*L[0]-Math.sin(a)*cb*L[1]+Math.cos(a)*cb*L[2];
+front.style.setProperty('--sh',(.5*(1-Math.max(0,d))).toFixed(3));
+back.style.setProperty('--sh',(.5*(1-Math.max(0,-d))).toFixed(3));
+var g=50+Math.sin(b)*42+Math.sin(a)*16;
+front.style.setProperty('--gx',g.toFixed(1)+'%');
+back.style.setProperty('--gx',(100-g).toFixed(1)+'%');
+floor.style.setProperty('--fs',(.4+.6*Math.abs(cb)).toFixed(3));
+floor.style.setProperty('--fo',(.6+.4*Math.abs(cb)).toFixed(3));
+}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+function nearest(){return RY+360*Math.round((y-RY)/360)}
+function step(t){
+raf=0;var dt=Math.min(.04,(t-last)/1000);last=t;if(dt<=0)dt=.016;
+var C=2*Math.sqrt(K)*(still?1.05:.82);
+vx+=(K*(tx+hx-x)-C*vx)*dt;x+=vx*dt;
+if(mode==='coast'){vy*=Math.exp(-dt*2.4);y+=vy*dt;if(Math.abs(vy)<140){mode='spring';ty=nearest()}}
+else{vy+=(K*(ty+hy-y)-C*vy)*dt;y+=vy*dt}
+render();
+if(mode==='spring'&&Math.abs(tx+hx-x)<.05&&Math.abs(ty+hy-y)<.05&&Math.abs(vx)<.5&&Math.abs(vy)<.5){
+x=tx+hx;y=ty+hy;vx=vy=0;K=60;
+if(y>720||y<-720){y-=ty-RY;ty=RY}
+render();return}
+raf=requestAnimationFrame(step);
+}
+/* перетаскивание */
+var drag=false,px=0,py=0,pt=0,moved=false;
+c.addEventListener('pointerdown',function(e){
+if(e.button>0)return;
+drag=true;moved=false;px=e.clientX;py=e.clientY;pt=e.timeStamp;vx=vy=0;hx=hy=0;mode='drag';K=60;
+if(raf){cancelAnimationFrame(raf);raf=0}
+try{c.setPointerCapture(e.pointerId)}catch(_){}
+c.classList.add('grab');
+});
+c.addEventListener('pointermove',function(e){
+if(!drag)return;
+var dx=e.clientX-px,dy=e.clientY-py,dtm=Math.max(1,e.timeStamp-pt)/1000;
+px=e.clientX;py=e.clientY;pt=e.timeStamp;
+if(!moved&&Math.abs(dx)+Math.abs(dy)>2){moved=true;hint.classList.add('off')}
+y+=dx*SENS;x=Math.max(-60,Math.min(70,x-dy*SENS));
+vy=vy*.5+(dx*SENS/dtm)*.5;vx=vx*.5+(-dy*SENS/dtm)*.5;
+render();
+});
+function release(e){
+if(!drag)return;drag=false;c.classList.remove('grab');
+if(e&&e.timeStamp-pt>90){vx=vy=0}
+vy=Math.max(-1600,Math.min(1600,vy));vx=Math.max(-600,Math.min(600,vx));
+if(still){vx=vy=0;K=140;mode='spring';ty=nearest();kick();return}
+mode=Math.abs(vy)>140?'coast':'spring';if(mode==='spring')ty=nearest();
+kick();
+}
+c.addEventListener('pointerup',release);c.addEventListener('pointercancel',release);c.addEventListener('lostpointercapture',release);
+/* клавиатура */
+c.addEventListener('keydown',function(e){
+var k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='ArrowUp'&&k!=='ArrowDown')return;
+e.preventDefault();hint.classList.add('off');
+if(still){if(k==='ArrowLeft')y-=30;else if(k==='ArrowRight')y+=30;else x=Math.max(-60,Math.min(70,x+(k==='ArrowUp'?15:-15)));render();return}
+if(k==='ArrowLeft')vy-=520;if(k==='ArrowRight')vy+=520;if(k==='ArrowUp')vx+=260;if(k==='ArrowDown')vx-=260;
+mode=Math.abs(vy)>140?'coast':'spring';kick();
+});
+/* появление: карта разворачивается в исходное положение */
+if(still){render()}else{
+x=RX+16;y=RY-80;K=26;mode='spring';render();c.classList.add('pre');
+requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.remove('pre');kick()})});
+}
+})();
+</script>
 </body>
 </html>
